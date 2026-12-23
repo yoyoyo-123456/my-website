@@ -1,3 +1,4 @@
+function SIG(ms){try{const c=new AbortController();setTimeout(()=>{try{c.abort()}catch(e){}},ms);return c.signal}catch(e){return undefined}}
 const JH={'content-type':'application/json; charset=utf-8','Access-Control-Allow-Origin':'*'};
 const UA={'User-Agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'};
 const ok=(d,x)=>new Response(JSON.stringify({ok:true,...d}),{headers:{...JH,...(x||{})}});
@@ -29,7 +30,7 @@ function scrape(html,site,usePat){
 const key=t=>(t||'').replace(/[\s\p{P}]/gu,'').slice(0,10);
 export async function onRequest(){
   const rs=await Promise.allSettled(SITES.map(async s=>{
-    const r=await fetch(s.url,{headers:UA,signal:AbortSignal.timeout(10000)});
+    const r=await fetch(s.url,{headers:UA,signal:SIG(10000)});
     if(!r.ok)throw new Error('HTTP '+r.status);
     const html=await r.text();
     let items=scrape(html,s,true);
@@ -38,7 +39,6 @@ export async function onRequest(){
   }));
   const items=[],failed=[];
   rs.forEach((r,i)=>{r.status==='fulfilled'&&r.value.length?items.push(...r.value):failed.push(SITES[i].name)});
-  /* 跨平台合并：同一案例被多平台报道 → 合并并标记刷屏 */
   const map=new Map();
   for(const x of items){
     const k=key(x.title);if(!k)continue;
