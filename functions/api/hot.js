@@ -1,8 +1,9 @@
+function SIG(ms){try{const c=new AbortController();setTimeout(()=>{try{c.abort()}catch(e){}},ms);return c.signal}catch(e){return undefined}}
 const JH={'content-type':'application/json; charset=utf-8','Access-Control-Allow-Origin':'*'};
 const UA={'User-Agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'};
 const ok=(d,x)=>new Response(JSON.stringify({ok:true,...d}),{headers:{...JH,...(x||{})}});
 const fail=m=>new Response(JSON.stringify({ok:false,error:m}),{headers:JH});
-async function fj(u,o={}){const r=await fetch(u,{...o,headers:{...UA,...(o.headers||{})},signal:AbortSignal.timeout(9000)});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
+async function fj(u,o={}){const r=await fetch(u,{...o,headers:{...UA,...(o.headers||{})},signal:SIG(9000)});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
 const normHot=n=>n>10000?Math.round(n/10000)+'万':String(n);
 const nIm=j=>{if(j.code&&j.code!==200)throw 0;return(j.data||[]).slice(0,20).map(x=>({title:x.title,url:x.url||x.mobile_url||'#',hot:x.hot?normHot(x.hot):null,tag:null,desc:x.desc||null})).filter(x=>x.title)};
 const nVv=j=>(j.data||j.list||[]).slice(0,20).map(x=>({title:x.title||x.word||x.name,url:x.url||x.mobil_url||x.link||'#',hot:x.hot||x.heat||null,tag:null,desc:x.desc||null})).filter(x=>x.title);
