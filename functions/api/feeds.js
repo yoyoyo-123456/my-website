@@ -1,3 +1,4 @@
+function SIG(ms){try{const c=new AbortController();setTimeout(()=>{try{c.abort()}catch(e){}},ms);return c.signal}catch(e){return undefined}}
 const JH={'content-type':'application/json; charset=utf-8','Access-Control-Allow-Origin':'*'};
 const UA={'User-Agent':'Mozilla/5.0 (compatible; InspirationHub/1.0)'};
 const ok=(d,x)=>new Response(JSON.stringify({ok:true,...d}),{headers:{...JH,...(x||{})}});
@@ -36,7 +37,7 @@ function parse(xml,meta){
   return out;
 }
 async function one(f){
-  const r=await fetch(f.url,{headers:UA,signal:AbortSignal.timeout(10000)});
+  const r=await fetch(f.url,{headers:UA,signal:SIG(10000)});
   if(!r.ok)throw new Error('HTTP '+r.status);
   const items=parse(await r.text(),{source:f.name,cat:f.cat});
   if(!items.length)throw new Error('empty');
