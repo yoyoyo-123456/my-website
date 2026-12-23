@@ -6,7 +6,7 @@
 <title>灵感补给站 · 创意人的每日输入系统</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-:root{--bg:#F7F3EA;--ink:#161513;--paper:#FFFDF8;--orange:#FF4D2E;--blue:#2E5BFF;--green:#00A878;--yellow:#FFC700;--pink:#FF8FD6;--purple:#8A5CFF;--border:2px solid var(--ink);--shadow:4px 4px 0 var(--ink)}
+:root{--bg:#F7F3EA;--ink:#161513;--paper:#FFFDF8;--orange:#FF4D2E;--blue:#2E5BFF;--yellow:#FFC700;--border:2px solid var(--ink);--shadow:4px 4px 0 var(--ink)}
 body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
 a{color:inherit}
 .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
@@ -68,10 +68,21 @@ h1 .hl{background:linear-gradient(transparent 55%,var(--yellow) 55%)}
 .feed-title{font-size:15px;font-weight:800;text-decoration:none;line-height:1.45}
 .feed-title:hover{color:var(--orange)}
 .feed-desc{font-size:13px;color:#666;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.carousel{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 14px;scrollbar-width:none}
+.carousel::-webkit-scrollbar{display:none}
+.c-card{flex:0 0 250px;scroll-snap-align:start;background:#fff;border:var(--border);border-radius:10px;box-shadow:var(--shadow);padding:14px;text-decoration:none;display:flex;flex-direction:column;gap:8px}
+.c-card:hover{border-color:var(--orange)}
+.c-title{font-size:14px;font-weight:800;line-height:1.4;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.c-meta{font-size:12px;color:#999;margin-top:auto}
+.inbox-bar{display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap}
+.inbox-bar input{flex:1;min-width:240px;font:inherit;font-size:14px;border:var(--border);border-radius:8px;padding:10px 14px;background:#fff}
 .preview-box{display:none;margin-top:6px;border-top:1.5px dashed #ddd;padding-top:8px}
 .pv-img{max-width:100%;max-height:140px;object-fit:cover;border-radius:6px;border:1.5px solid var(--ink);margin-bottom:6px}
 .pv-title{font-size:13px;font-weight:800}
 .pv-desc{font-size:12px;color:#777;margin-top:4px}
+.pv-list{font-size:12px;margin-top:4px}
+.pv-list a{display:block;color:var(--blue);text-decoration:none;padding:3px 0;border-bottom:1px dashed #eee;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pv-list a:hover{text-decoration:underline}
 .filter-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
 .f-chip{font:inherit;font-size:12px;font-weight:700;padding:5px 12px;border-radius:999px;border:var(--border);background:#fff;cursor:pointer}
 .f-chip.active{background:var(--ink);color:#fff}
@@ -85,7 +96,7 @@ h1 .hl{background:linear-gradient(transparent 55%,var(--yellow) 55%)}
 .modal{background:var(--bg);border:var(--border);border-radius:14px;box-shadow:8px 8px 0 var(--ink);max-width:760px;width:100%;max-height:88vh;overflow-y:auto;padding:26px}
 .modal h2{font-size:22px;font-weight:900;margin-bottom:16px}
 .form label{display:block;font-size:13px;font-weight:800;margin:12px 0 5px}
-.form input,.form textarea{font:inherit;font-size:14px;width:100%;border:var(--border);border-radius:8px;padding:9px 12px;background:#fff}
+.form input,.form textarea,.form select{font:inherit;font-size:14px;width:100%;border:var(--border);border-radius:8px;padding:9px 12px;background:#fff}
 .form textarea{min-height:80px;resize:vertical}
 .form .required{color:var(--orange)}
 .collide-zone{display:grid;grid-template-columns:1fr 46px 1fr;gap:12px;align-items:center;margin:14px 0}
@@ -107,7 +118,7 @@ footer{border-top:var(--border);padding:22px 0;text-align:center;font-size:13px;
   <div class="wrap header-inner">
     <div>
       <div class="logo"><em>灵感</em>补给站</div>
-      <div class="logo-sub">创意人的每日输入系统 · 静态版 v0.4（无需服务器）</div>
+      <div class="logo-sub">创意人的每日输入系统 · v0.5 全站实时版</div>
     </div>
     <div class="header-actions">
       <button class="btn accent" onclick="openQuickAdd()">✏️ 记一张卡</button>
@@ -137,41 +148,40 @@ footer{border-top:var(--border);padding:22px 0;text-align:center;font-size:13px;
       <div class="stat"><b id="stBox">0</b>我的卡片</div>
       <div class="stat" style="background:var(--yellow)">⚡ 全网热点实时更新</div>
     </div>
-
-    <div class="group-title"><h2>🔥 此刻全网热议（微博·知乎·抖音·百度 Top）</h2><div class="line"></div>
+    <div class="group-title"><h2>🔥 此刻全网热议</h2><div class="line"></div>
       <button class="btn small" onclick="loadHomeHot(true)">🔄 刷新</button></div>
     <div id="homeHot"></div>
-
     <div class="group-title"><h2>⚡ 今日灵感发散</h2><div class="line"></div></div>
     <div id="sparkBox"></div>
-
-    <div class="group-title"><h2>🆕 各行业新鲜内容（实时抓取，点标题看原文）</h2><div class="line"></div></div>
+    <div class="group-title"><h2>🆕 各行业新鲜内容（17 个源实时抓取）</h2><div class="line"></div></div>
     <div class="grid" id="homeFeed"></div>
-
-    <div class="group-title"><h2>📦 今日灵感包（编辑精选，每日轮换）</h2><div class="line"></div></div>
+    <div class="group-title"><h2>📦 今日灵感包（各源最新一篇 · 实时）</h2><div class="line"></div></div>
     <div class="grid" id="dailyGrid"></div>
   </section>
 
   <section class="page" id="page-hot">
     <div class="group-title" style="margin-top:0"><h2>📡 实时热榜</h2><div class="line"></div></div>
-    <p class="hint">每天 5 分钟扫一遍 → 看到不懂的梗去小鸡词典查 → 好题材 + 收藏进卡片盒。</p>
+    <p class="hint">每天 5 分钟扫一遍 → 不懂的梗点「查这个梗」→ 好题材 + 收藏进卡片盒。</p>
     <div class="src-tabs" id="hotTabs"></div>
     <div class="meta-line" id="hotMeta"></div>
     <div id="hotList"></div>
-    <div class="group-title"><h2>🧭 雷达入口（查梗 / 看趋势）</h2><div class="line"></div></div>
-    <div class="grid" id="radarGrid"></div>
-    <div class="group-title"><h2>🔥 热梗解码卡 · 往期示例</h2><div class="line"></div></div>
-    <p class="hint">模板：出处 → 传播路径 → 可用场景。看到新梗，照这个格式记一张卡。</p>
+    <div class="group-title"><h2>🔥 实时热梗解码（每天自动更新）</h2><div class="line"></div></div>
+    <p class="hint">从当前各平台热榜自动提取的新鲜热词，点「查这个梗」了解来龙去脉。</p>
     <div class="grid" id="memeGrid"></div>
+    <div class="group-title"><h2>🧭 雷达入口（自动预览）</h2><div class="line"></div></div>
+    <div class="grid" id="radarGrid"></div>
   </section>
 
   <section class="page" id="page-creators">
-    <div class="group-title" style="margin-top:0"><h2>📬 订阅源最新更新</h2><div class="line"></div>
+    <div class="group-title" style="margin-top:0"><h2>🎠 最新动态轮播</h2><div class="line"></div></div>
+    <div class="carousel" id="carousel"><div class="skl" style="min-width:250px"></div><div class="skl" style="min-width:250px"></div><div class="skl" style="min-width:250px"></div></div>
+    <div class="group-title"><h2>📬 订阅源最新更新</h2><div class="line"></div>
       <button class="btn small" onclick="loadFeed(true)">🔄 刷新</button></div>
     <div class="meta-line" id="feedMeta"></div>
     <div class="grid" id="feedGrid" style="margin-bottom:34px"></div>
-    <div class="group-title"><h2>👤 达人名录（关注指路）</h2><div class="line"></div></div>
-    <p class="hint">B站 / 播客点击直达搜索页；公众号请在微信「搜一搜」。</p>
+    <div class="group-title"><h2>👤 达人名录</h2><div class="line"></div>
+      <button class="btn small accent" onclick="openAddCreator()">➕ 添加达人</button></div>
+    <p class="hint">B站/播客/小红书/抖音点击直达搜索页；公众号请在微信「搜一搜」。点 ➕ 可以添加你自己想关注的人。</p>
     <div id="creatorGroups"></div>
   </section>
 
@@ -180,13 +190,13 @@ footer{border-top:var(--border);padding:22px 0;text-align:center;font-size:13px;
       <div class="group-title" style="margin:0"><h2>📰 每周灵感简报</h2></div>
       <button class="btn small" onclick="loadDigest(true)">🔄 重新生成</button>
     </div>
-    <p class="hint">浏览器本地汇编：全网热议 + 热门视频 + 行业新动态。数据来自实时热榜与订阅源。</p>
+    <p class="hint">本地实时汇编：热议 + 视频 + 科技商业 + 设计艺术 + 消费生活 + 游戏奇趣，六大版块。</p>
     <div id="digestBox"></div>
   </section>
 
   <section class="page" id="page-sources">
-    <div class="group-title" style="margin-top:0"><h2>🌐 底盘层 · 优质网站</h2><div class="line"></div></div>
-    <p class="hint">点「👁 预览」不用打开网站就能看到它是什么；点标题直达，点「+ 收藏」存入卡片盒。</p>
+    <div class="group-title" style="margin-top:0"><h2>🌐 灵感源库（滚动自动预览）</h2><div class="line"></div></div>
+    <p class="hint">往下滚动，网站简介会自动加载；有订阅源的站直接显示最新文章。</p>
     <div id="sourceGroups"></div>
   </section>
 
@@ -194,18 +204,22 @@ footer{border-top:var(--border);padding:22px 0;text-align:center;font-size:13px;
     <div class="box-toolbar">
       <div class="group-title" style="margin:0"><h2>🗃️ 我的灵感卡片盒</h2></div>
       <div style="display:flex;gap:10px">
-        <button class="btn small" onclick="exportMD()">📤 导出 Markdown</button>
-        <button class="btn small accent" onclick="collide()">⚡ 随机碰撞</button>
+        <button class="btn small" onclick="exportMD()">📤 导出</button>
+        <button class="btn small accent" onclick="collide()">⚡ 碰撞</button>
       </div>
     </div>
-    <p class="hint">⚠️ 收藏 ≠ 学会：每张卡写一句「这能用在哪」，卡片才是活的。数据存在本浏览器，换设备前先导出。</p>
+    <div class="inbox-bar">
+      <input id="inboxUrl" placeholder="📥 站外看到好内容？粘贴链接（公众号文章/视频/网页），自动抓取收录…" onkeydown="if(event.key==='Enter')ingest()">
+      <button class="btn accent" onclick="ingest()">收录</button>
+    </div>
+    <p class="hint">⚠️ 每张卡写一句「这能用在哪」，卡片才是活的。数据存在本浏览器，换设备前先导出。</p>
     <div class="filter-row" id="filterRow"></div>
     <div class="grid" id="boxGrid"></div>
   </section>
 
 </main>
 
-<footer>灵感补给站 · 输入决定输出 · 纯静态版，任何托管都能跑</footer>
+<footer>灵感补给站 · 输入决定输出 · v0.5</footer>
 
 <div class="modal-mask" id="modalMask" onclick="if(event.target===this)closeModal()">
   <div class="modal" id="modalBox"></div>
@@ -228,8 +242,8 @@ const SOURCES=[
  {name:'Window Swap',url:'https://www.window-swap.com',cat:'奇怪有趣',desc:'打开世界各地陌生人的一扇窗'},
  {name:'Radio Garden',url:'https://radio.garden',cat:'奇怪有趣',desc:'转动地球，收听全球电台'},
  {name:'Product Hunt',url:'https://www.producthunt.com',cat:'科技产品',desc:'每天全球新产品首发地'},
- {name:'少数派',url:'https://sspai.com',cat:'科技产品',desc:'效率工具与数字生活方式'},
- {name:'爱范儿',url:'https://www.ifanr.com',cat:'科技产品',desc:'科技消费与产品创新观察'},
+ {name:'少数派',url:'https://sspai.com',cat:'科技产品',desc:'效率工具与数字生活方式',feed:'少数派'},
+ {name:'爱范儿',url:'https://www.ifanr.com',cat:'科技产品',desc:'科技消费与产品创新观察',feed:'爱范儿'},
  {name:'NOWNESS',url:'https://www.nowness.com',cat:'影像短片',desc:'全球创意短片，品牌片审美天花板'},
  {name:'新片场',url:'https://www.xinpianchang.com',cat:'影像短片',desc:'国内影视创作人社区与作品库'},
  {name:'Vimeo Staff Picks',url:'https://vimeo.com/channels/staffpicks',cat:'影像短片',desc:'全球最佳短片人工精选'},
@@ -270,23 +284,23 @@ const FEEDS=[
  {name:'虎嗅',cat:'商业',url:'https://www.huxiu.com/rss/0.xml'},
  {name:'极客公园',cat:'科技产品',url:'https://www.geekpark.net/rss'},
  {name:'小众软件',cat:'科技产品',url:'https://www.appinn.com/feed/'},
+ {name:'The Verge',cat:'海外科技',url:'https://www.theverge.com/rss/index.xml'},
  {name:'优设网',cat:'设计',url:'https://www.uisdc.com/feed'},
+ {name:'Dezeen',cat:'设计',url:'https://www.dezeen.com/feed/'},
+ {name:'Designboom',cat:'设计',url:'https://www.designboom.com/feed/'},
+ {name:'Creative Boom',cat:'设计',url:'https://www.creativeboom.com/feed/'},
+ {name:'Colossal',cat:'艺术',url:'https://www.thisiscolossal.com/feed/'},
+ {name:'Boing Boing',cat:'奇趣文化',url:'https://boingboing.net/feed'},
+ {name:'Neatorama',cat:'奇趣文化',url:'https://www.neatorama.com/feed'},
  {name:'人人都是产品经理',cat:'互联网',url:'https://www.woshipm.com/feed'},
  {name:'理想生活实验室',cat:'消费生活',url:'https://www.toodaylab.com/feed'},
  {name:'机核',cat:'游戏文化',url:'https://www.gcores.com/rss'},
-];
-const MEMES=[
- {meme:'多巴胺穿搭',origin:'高饱和色彩穿搭嫁接"多巴胺"概念，从时尚圈火到全网',path:'心理学概念 → 时尚博主演绎 → 明星上身 → 万物皆可多巴胺',usage:'色彩营销、包装设计、传递"快乐感"的 brief'},
- {meme:'泼天的富贵',origin:'《红楼梦》台词翻红，形容突然砸下来的巨大流量',path:'经典台词 → 国货直播间爆红 → 品牌蹭热度通用语',usage:'品牌爆红事件回应模板、social 借势文案'},
- {meme:'班味',origin:'打工人自嘲：上班久了身上有股洗不掉的疲惫气质',path:'小红书吐槽 → 全网共鸣 → "去班味"成新消费卖点',usage:'职场人群洞察，疗愈/旅行/生活方式产品切入'},
- {meme:'松弛感',origin:'不紧绷、不费力、从容自洽的状态成理想生活代名词',path:'明星街拍 → 生活方式标签 → 反噬出"紧绷的松弛感"',usage:'生活方式品牌主张；已显疲态，慎用'},
- {meme:'尊嘟假嘟',origin:'"真的假的"的卖萌谐音，常配卡皮巴拉表情包',path:'短视频配音 → 评论区刷屏 → 官号下场玩梗',usage:'年轻向 social 互动语气、官号人设'},
- {meme:'显眼包',origin:'原义"丢人现眼"，反转成对抢眼者的爱称',path:'方言梗 → 综艺名场面 → 万物皆可显眼包',usage:'产品拟人化、自嘲式营销、线下装置创意'},
 ];
 const TIPS=[
  '收藏 ≠ 学会：每张卡写一句「这能用在哪」',
  '每天15分钟：5分钟热榜 + 5分钟订阅流 + 5分钟记一张卡',
  '跨界碰撞：把两张不相干的卡强行组合，看看能长出什么',
+ '刷到好内容，粘贴链接到卡片盒顶部就能收录',
  '判断梗的生命周期：先用巨量算数看趋势，再决定蹭不蹭',
  '灵感来自连接，不在于囤积',
 ];
@@ -306,35 +320,46 @@ const chipColor=t=>{let h=0;for(const ch of String(t))h=(h*31+ch.charCodeAt(0))>
 const seededShuffle=(a,s)=>{a=a.slice();s=s||1;for(let i=a.length-1;i>0;i--){s=(s*9301+49297)%233280;const j=Math.floor(s/233280*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const host=u=>u.replace(/^https?:\/\//,'').split('/')[0];
 function relTime(ts){if(!ts)return'';const m=Math.floor((Date.now()-ts)/6e4);if(m<60)return m<=1?'刚刚':m+'分钟前';const h=Math.floor(m/60);if(h<24)return h+'小时前';return Math.floor(h/24)+'天前'}
-function creatorLink(c){if(c.url)return c.url;const kw=encodeURIComponent(c.kw||c.name);if(c.platform==='B站')return'https://search.bilibili.com/all?keyword='+kw;if(c.platform==='播客')return'https://www.xiaoyuzhoufm.com/search?q='+kw;return null}
+function creatorLink(c){
+  if(c.url)return c.url;
+  const kw=encodeURIComponent(c.kw||c.name);
+  if(c.platform==='B站')return'https://search.bilibili.com/all?keyword='+kw;
+  if(c.platform==='播客')return'https://www.xiaoyuzhoufm.com/search?q='+kw;
+  if(c.platform==='小红书')return'https://www.xiaohongshu.com/search_result?keyword='+kw;
+  if(c.platform==='抖音')return'https://www.douyin.com/search/'+kw;
+  return null;
+}
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),1800)}
 const skl=n=>Array(n).fill('<div class="skl"></div>').join('');
-const errCard=fn=>`<div class="empty">😵 加载失败，公共数据源可能暂时被限流<br><br><button class="btn small" onclick="${fn}">重试</button><br><br><span style="font-size:12px;color:#bbb">稍等半分钟再重试一般就能恢复</span></div>`;
+const errCard=fn=>`<div class="empty">😵 加载失败，公共线路可能暂时拥堵<br><br><button class="btn small" onclick="${fn}">重试</button><br><br><span style="font-size:12px;color:#bbb">稍等半分钟再试一般能恢复</span></div>`;
 
-/* ===== 纯前端数据通道（跨域代理，无需服务器）===== */
+/* ===== 纯前端数据通道 ===== */
 const PROXIES=[
   u=>'https://api.allorigins.win/raw?url='+encodeURIComponent(u),
   u=>'https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(u),
+  u=>'https://cors.isomorphic-git.org/'+u,
 ];
 async function fetchAny(url,asJSON,timeout){
-  try{const r=await fetch(url,{signal:AbortSignal.timeout(5000)});if(r.ok)return asJSON?r.json():r.text()}catch(e){}
+  try{const r=await fetch(url,{signal:AbortSignal.timeout(5000)});if(r.ok)return asJSON?await r.json():await r.text()}catch(e){}
   for(const p of PROXIES){
-    try{const r=await fetch(p(url),{signal:AbortSignal.timeout(timeout||12000)});if(r.ok)return asJSON?r.json():r.text()}catch(e){}
+    try{const r=await fetch(p(url),{signal:AbortSignal.timeout(timeout||10000)});if(r.ok)return asJSON?await r.json():await r.text()}catch(e){}
   }
   throw new Error('unreachable');
 }
 
-/* ===== 热榜数据（双源备份）===== */
+/* ===== 热榜（三源互备）===== */
 const normHot=n=>n>10000?Math.round(n/10000)+'万':String(n);
 const normImsyy=j=>{if(j.code&&j.code!==200)throw 0;return(j.data||[]).slice(0,20).map(x=>({title:x.title,url:x.url||x.mobile_url||'#',hot:x.hot?normHot(x.hot):null,tag:null,desc:x.desc||null})).filter(x=>x.title)};
 const normVvhan=j=>(j.data||j.list||[]).slice(0,20).map(x=>({title:x.title||x.word||x.name,url:x.url||x.mobil_url||x.link||'#',hot:x.hot||x.heat||null,tag:null,desc:x.desc||null})).filter(x=>x.title);
+const norm60s=j=>{const a=j.data||j.list;if(!Array.isArray(a))throw 0;return a.slice(0,20).map(x=>({title:x.title||x.name,url:x.link||x.url||x.mobil_url||'#',hot:x.hot_value||x.hot||null,tag:null,desc:x.desc||null})).filter(x=>x.title)};
 const normBili=j=>(j.data?.list||[]).slice(0,20).map(x=>({title:x.title,url:'https://www.bilibili.com/video/'+x.bvid,hot:x.stat?.view?Math.round(x.stat.view/10000)+'万播放':null,tag:x.tname||null,desc:x.desc||null}));
 const HOT_PROVIDERS={
-  weibo:[{url:'https://api-hot.imsyy.top/weibo',parse:normImsyy},{url:'https://api.vvhan.com/api/hotlist/wbHot',parse:normVvhan}],
-  zhihu:[{url:'https://api-hot.imsyy.top/zhihu',parse:normImsyy},{url:'https://api.vvhan.com/api/hotlist/zhihuHot',parse:normVvhan}],
+  weibo:[{url:'https://api-hot.imsyy.top/weibo',parse:normImsyy},{url:'https://api.vvhan.com/api/hotlist/wbHot',parse:normVvhan},{url:'https://60s.viki.moe/v2/weibo',parse:norm60s}],
+  zhihu:[{url:'https://api-hot.imsyy.top/zhihu',parse:normImsyy},{url:'https://api.vvhan.com/api/hotlist/zhihuHot',parse:normVvhan},{url:'https://60s.viki.moe/v2/zhihu',parse:norm60s}],
   bilibili:[{url:'https://api.bilibili.com/x/web-interface/popular?ps=20&pn=1',parse:normBili},{url:'https://api-hot.imsyy.top/bilibili',parse:normImsyy},{url:'https://api.vvhan.com/api/hotlist/bili',parse:normVvhan}],
-  douyin:[{url:'https://api-hot.imsyy.top/douyin',parse:normImsyy},{url:'https://api.vvhan.com/api/hotlist/douyinHot',parse:normVvhan}],
+  douyin:[{url:'https://api-hot.imsyy.top/douyin',parse:normImsyy},{url:'https://api.vvhan.com/api/hotlist/douyinHot',parse:normVvhan},{url:'https://60s.viki.moe/v2/douyin',parse:norm60s}],
   baidu:[{url:'https://api-hot.imsyy.top/baidu',parse:normImsyy},{url:'https://api.vvhan.com/api/hotlist/baiduRD',parse:normVvhan}],
+  toutiao:[{url:'https://api-hot.imsyy.top/toutiao',parse:normImsyy},{url:'https://api.vvhan.com/api/hotlist/toutiao',parse:normVvhan},{url:'https://60s.viki.moe/v2/toutiao',parse:norm60s}],
   kr36:[{url:'https://api-hot.imsyy.top/36kr',parse:normImsyy},{url:'https://api.vvhan.com/api/hotlist/36Ke',parse:normVvhan}],
 };
 async function fetchHot(src){
@@ -344,7 +369,7 @@ async function fetchHot(src){
   throw new Error('fail');
 }
 
-/* ===== RSS 数据 ===== */
+/* ===== RSS ===== */
 async function fetchFeed(feed){
   const xml=await fetchAny(feed.url,false,15000);
   const doc=new DOMParser().parseFromString(xml,'text/xml');
@@ -368,7 +393,7 @@ async function loadFeedData(force){
   const items=[],failed=[];
   rs.forEach((r,i)=>{r.status==='fulfilled'?items.push(...r.value):failed.push(FEEDS[i].name)});
   items.sort((a,b)=>b.ts-a.ts);
-  FEED_CACHE={ok:items.length>0,items:items.slice(0,40),failed,updated:new Date().toISOString()};
+  FEED_CACHE={ok:items.length>0,items:items.slice(0,48),failed,updated:new Date().toISOString()};
   return FEED_CACHE;
 }
 
@@ -381,10 +406,28 @@ const DYN=[];
 const regDyn=(title,url,tag)=>(DYN.push({title,url,tag}),DYN.length-1);
 function saveDyn(id){const d=DYN[id];const cards=getCards();cards.unshift({id:Date.now()+Math.random(),content:d.title,source:d.url?host(d.url):'',tag:d.tag,usage:''});setCards(cards);updateCounts();toast('已收藏到卡片盒 ✚')}
 
-/* ===== 热榜 UI ===== */
-const HOT_SOURCES=[{id:'weibo',name:'微博'},{id:'zhihu',name:'知乎'},{id:'bilibili',name:'B站'},{id:'douyin',name:'抖音'},{id:'baidu',name:'百度'},{id:'kr36',name:'36氪'}];
-const SRC_NAME=Object.fromEntries(HOT_SOURCES.map(s=>[s.id,s.name]));
-let curHot='weibo',hotLoaded=false;
+/* ===== 自定义达人 ===== */
+const CKEY='customCreators_v1';
+const getCustom=()=>{try{return JSON.parse(localStorage.getItem(CKEY))||[]}catch(e){return[]}};
+function openAddCreator(){
+  openModal(`<h2>➕ 添加我想关注的达人</h2><div class="form">
+    <label>名称 <span class="required">*</span></label><input id="cName" placeholder="比如：某某博主">
+    <label>平台</label><select id="cPlat"><option>公众号</option><option>B站</option><option>播客</option><option>小红书</option><option>抖音</option><option>网站</option><option>其他</option></select>
+    <label>简介（TA 值得看的点）</label><input id="cDesc" placeholder="一句话说明">
+    <label>主页链接（选填，不填则按平台搜索）</label><input id="cUrl" placeholder="https://…">
+    <div class="modal-btns"><button class="btn" onclick="closeModal()">取消</button><button class="btn primary" onclick="submitCreator()">加入名录</button></div></div>`);
+}
+function submitCreator(){
+  const name=document.getElementById('cName').value.trim();
+  if(!name)return toast('名字不能为空');
+  const list=getCustom();
+  list.unshift({cid:Date.now(),name,platform:document.getElementById('cPlat').value,desc:document.getElementById('cDesc').value.trim(),url:document.getElementById('cUrl').value.trim()});
+  localStorage.setItem(CKEY,JSON.stringify(list));
+  closeModal();renderCreators();updateCounts();toast('已加入名录 ⭐');
+}
+function delCreator(cid){localStorage.setItem(CKEY,JSON.stringify(getCustom().filter(c=>c.cid!==cid)));renderCreators();updateCounts();toast('已移除')}
+
+/* ===== 通用行渲染 ===== */
 function hotRow(x,saveTag,platName){
   return `<div class="hrow">${x.rank?`<div class="rank r${x.rank}">${x.rank}</div>`:''}
     <div class="hmain"><a class="htitle" href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a>
@@ -394,6 +437,17 @@ function hotRow(x,saveTag,platName){
     ${x.hot?`<span class="hotnum">🔥${esc(String(x.hot))}</span>`:''}
     <button class="btn small" onclick="saveDyn(${regDyn(x.title,x.url,saveTag)})">+ 收藏</button></div>`;
 }
+function feedCard(x){
+  return `<div class="card"><h3><span class="chip" style="${chipColor(x.source)}">${esc(x.source)}</span><span class="src-line">${relTime(x.ts)}</span></h3>
+    <a class="feed-title" href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a>
+    ${x.desc?`<div class="feed-desc">${esc(x.desc)}</div>`:''}
+    <div class="actions"><a class="link-arrow" href="${esc(x.url)}" target="_blank" rel="noopener">看全文 →</a><button class="btn small" onclick="saveDyn(${regDyn(x.title,x.url,x.cat||'订阅流')})">+ 收藏</button></div></div>`;
+}
+
+/* ===== 热榜页 ===== */
+const HOT_SOURCES=[{id:'weibo',name:'微博'},{id:'zhihu',name:'知乎'},{id:'bilibili',name:'B站'},{id:'douyin',name:'抖音'},{id:'baidu',name:'百度'},{id:'toutiao',name:'头条'},{id:'kr36',name:'36氪'}];
+const SRC_NAME=Object.fromEntries(HOT_SOURCES.map(s=>[s.id,s.name]));
+let curHot='weibo',hotLoaded=false;
 function renderHotTabs(){
   document.getElementById('hotTabs').innerHTML=HOT_SOURCES.map(s=>`<button class="src-tab ${s.id===curHot?'active':''}" onclick="switchHot('${s.id}')">${s.name}</button>`).join('')+`<button class="btn small ghost" onclick="loadHot(curHot,true)">🔄 刷新</button>`;
 }
@@ -409,7 +463,28 @@ async function loadHot(src,force){
   }catch(e){box.innerHTML=errCard(`loadHot('${src}',true)`)}
 }
 
-/* ===== 首页：全网热议混排 ===== */
+/* ===== 实时热梗 ===== */
+async function loadMemes(){
+  const box=document.getElementById('memeGrid');
+  box.innerHTML=skl(4);
+  try{
+    const rs=await Promise.allSettled(['weibo','zhihu','douyin','baidu'].map(fetchHot));
+    const plats=['微博','知乎','抖音','百度'];
+    let items=[];
+    rs.forEach((r,i)=>{if(r.status==='fulfilled')items.push(...r.value.list.slice(0,2).map(x=>({...x,plat:plats[i]})))});
+    if(!items.length)throw 0;
+    box.innerHTML=items.map(x=>`<div class="card" style="border-left:8px solid var(--orange)">
+      <h3>🔥 ${esc(x.title)}</h3>
+      <div style="font-size:13px"><b style="color:var(--orange)">出处</b> ${esc(x.plat)}热榜${x.hot?' · 热度 '+esc(String(x.hot)):''}</div>
+      <div style="font-size:13px"><b style="color:var(--orange)">联想</b> 这个热点戳中了什么情绪？你的品牌/内容怎么接？</div>
+      <div class="actions">
+        <a class="link-arrow" href="https://www.baidu.com/s?wd=${encodeURIComponent(x.title+' 是什么梗')}" target="_blank" rel="noopener">🔍 查这个梗 →</a>
+        <button class="btn small" onclick="saveDyn(${regDyn('热梗：'+x.title,x.url,'热梗·'+x.plat)})">+ 存卡</button>
+      </div></div>`).join('');
+  }catch(e){box.innerHTML=errCard('loadMemes()')}
+}
+
+/* ===== 首页 ===== */
 async function loadHomeHot(force){
   const box=document.getElementById('homeHot');
   box.innerHTML=skl(6);
@@ -428,8 +503,6 @@ async function loadHomeHot(force){
   box.innerHTML=items.map(x=>hotRow(x,'热榜·'+x.plat,x.plat)).join('');
   renderSpark(sparkTitle);
 }
-
-/* ===== 首页：灵感发散 ===== */
 function renderSpark(topic){
   const box=document.getElementById('sparkBox');
   if(!topic){box.innerHTML='<div class="empty">热点数据加载后，这里会自动生成今日灵感发散</div>';return}
@@ -442,32 +515,96 @@ function renderSpark(topic){
   box.innerHTML=`<div class="spark-topic">🧪 今日话题原料：<b>「${esc(topic)}」</b><button class="btn small" onclick="saveDyn(${regDyn('热榜话题：'+topic,'https://s.weibo.com/weibo?q='+encodeURIComponent(topic),'热榜·微博')})">+ 收藏这个话题</button></div>
   <div class="grid">${cards.map(c=>`<div class="card"><h3>${c[0]} ${c[1]}</h3><div class="desc">${esc(c[2])}</div></div>`).join('')}</div>`;
 }
-
-/* ===== RSS UI ===== */
-function feedCard(x){
-  return `<div class="card"><h3><span class="chip" style="${chipColor(x.source)}">${esc(x.source)}</span><span class="src-line">${relTime(x.ts)}</span></h3>
-    <a class="feed-title" href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a>
-    ${x.desc?`<div class="feed-desc">${esc(x.desc)}</div>`:''}
-    <div class="actions"><a class="link-arrow" href="${esc(x.url)}" target="_blank" rel="noopener">看全文 →</a><button class="btn small" onclick="saveDyn(${regDyn(x.title,x.url,x.cat||'订阅流')})">+ 收藏</button></div></div>`;
-}
 async function loadHomeFeed(force){
   const box=document.getElementById('homeFeed');
   box.innerHTML=skl(6);
   try{const j=await loadFeedData(force);if(!j.ok)throw 0;
     box.innerHTML=j.items.slice(0,9).map(feedCard).join('');
+    renderDailyPackLive(j.items);
   }catch(e){box.innerHTML=errCard('loadHomeFeed(true)')}
 }
+function renderDailyPack(){
+  const doy=Math.floor((Date.now()-new Date(new Date().getFullYear(),0,0))/864e5);
+  const items=[
+    ...seededShuffle(SOURCES,doy).slice(0,4).map(s=>({chip:s.cat,name:s.name,desc:s.desc,url:s.url})),
+    ...seededShuffle(CREATORS,doy).slice(0,3).map(c=>({chip:c.platform,name:c.name,desc:c.desc,url:creatorLink(c)})),
+  ];
+  document.getElementById('dailyGrid').innerHTML=seededShuffle(items,doy+7).map(it=>
+    `<div class="card"><h3><span class="chip" style="${chipColor(it.chip)}">${esc(it.chip)}</span>${it.url?`<a href="${esc(it.url)}" target="_blank" rel="noopener" style="text-decoration:none">${esc(it.name)}</a>`:esc(it.name)}</h3><div class="desc">${esc(it.desc)}</div><div class="actions">${it.url?`<a class="link-arrow" href="${esc(it.url)}" target="_blank" rel="noopener">去看看 →</a>`:'<span class="wx-tag">🔍 微信搜一搜</span>'}<button class="btn small" onclick="saveDyn(${regDyn(it.name,it.url,it.chip)})">+ 收藏</button></div></div>`).join('');
+  document.getElementById('dateLine').textContent=new Date().toLocaleDateString('zh-CN',{year:'numeric',month:'long',day:'numeric',weekday:'long'});
+}
+function renderDailyPackLive(feedItems){
+  const doy=Math.floor((Date.now()-new Date(new Date().getFullYear(),0,0))/864e5);
+  const bySource={};
+  feedItems.forEach(x=>{if(!bySource[x.source])bySource[x.source]=x});
+  const names=seededShuffle(Object.keys(bySource),doy).slice(0,6);
+  if(!names.length)return;
+  document.getElementById('dailyGrid').innerHTML=names.map(n=>{
+    const it=bySource[n];
+    return `<div class="card"><h3><span class="chip" style="${chipColor(n)}">${esc(n)}</span><span class="src-line">${relTime(it.ts)}</span></h3>
+    <div class="src-line" style="font-weight:700">最新一篇：</div>
+    <a class="feed-title" href="${esc(it.url)}" target="_blank" rel="noopener">${esc(it.title)}</a>
+    ${it.desc?`<div class="feed-desc">${esc(it.desc)}</div>`:''}
+    <div class="actions"><a class="link-arrow" href="${esc(it.url)}" target="_blank" rel="noopener">看全文 →</a><button class="btn small" onclick="saveDyn(${regDyn(it.title,it.url,'灵感包')})">+ 收藏</button></div></div>`;
+  }).join('');
+}
+
+/* ===== 达人页 ===== */
 async function loadFeed(force){
   feedLoaded=true;
   const grid=document.getElementById('feedGrid'),meta=document.getElementById('feedMeta');
   grid.innerHTML=skl(8);meta.textContent='';
-  try{const j=await loadFeedData(force);if(!j.ok)throw 0;
+  try{
+    const j=await loadFeedData(force);if(!j.ok)throw 0;
     meta.textContent='更新于 '+new Date(j.updated).toLocaleTimeString('zh-CN')+' · '+j.items.length+' 篇 · 来自 '+new Set(j.items.map(x=>x.source)).size+' 个源'+(j.failed?.length?'（暂时失败：'+j.failed.join('、')+'）':'');
     grid.innerHTML=j.items.slice(0,24).map(feedCard).join('');
+    buildCarousel(j.items);
   }catch(e){grid.innerHTML=errCard('loadFeed(true)')}
 }
+let CAR_ITEMS=[],carTimer=null;
+async function buildCarousel(feedItems){
+  let bili=[];
+  try{const j=await fetchHot('bilibili');bili=j.list.slice(0,6).map(x=>({...x,plat:'B站热门',ts:0}))}catch(e){}
+  CAR_ITEMS=[...feedItems.slice(0,10),...bili];
+  if(!CAR_ITEMS.length)return;
+  const el=document.getElementById('carousel');
+  el.innerHTML=CAR_ITEMS.map(x=>`<a class="c-card" href="${esc(x.url)}" target="_blank" rel="noopener">
+    <span class="chip" style="${chipColor(x.plat||x.source)}">${esc(x.plat||x.source)}</span>
+    <div class="c-title">${esc(x.title)}</div>
+    <div class="c-meta">${x.hot?'🔥'+esc(String(x.hot))+' · ':''}${x.ts?relTime(x.ts):''}</div></a>`).join('');
+  startCar();
+  el.onmouseenter=()=>clearInterval(carTimer);
+  el.onmouseleave=startCar;
+}
+function startCar(){
+  clearInterval(carTimer);
+  let idx=0;
+  const el=document.getElementById('carousel');
+  carTimer=setInterval(()=>{
+    if(!el.children.length)return;
+    idx=(idx+1)%el.children.length;
+    el.scrollTo({left:el.children[idx].offsetLeft-12,behavior:'smooth'});
+  },3500);
+}
+function renderCreators(){
+  const customs=getCustom().map(c=>({...c,custom:true}));
+  const all=[...customs,...CREATORS];
+  const groups=['公众号','B站','播客','其他'];
+  const norm=p=>groups.includes(p)?p:'其他';
+  document.getElementById('creatorGroups').innerHTML=groups.map(g=>{
+    const list=all.filter(x=>norm(x.platform)===g);
+    if(!list.length)return'';
+    return `<div class="group"><div class="group-title"><h2>${g}</h2><div class="line"></div></div><div class="grid">${list.map(x=>{
+      const u=creatorLink(x);
+      return `<div class="card"><h3><span class="chip" style="${chipColor(x.custom?'我的':x.platform)}">${x.custom?'⭐ 我的':esc(x.platform)}</span>${u?`<a href="${esc(u)}" target="_blank" rel="noopener" style="text-decoration:none">${esc(x.name)}</a>`:esc(x.name)}</h3>
+      <div class="desc">${esc(x.desc||'')}</div>
+      <div class="actions">${u?`<a class="link-arrow" href="${esc(u)}" target="_blank" rel="noopener">去看看 →</a>`:'<span class="wx-tag">🔍 微信搜一搜</span>'}
+      <button class="btn small" onclick="saveDyn(${regDyn(x.name,u,x.platform)})">+ 收藏</button>
+      ${x.custom?`<button class="btn ghost small" onclick="delCreator(${x.cid})">🗑</button>`:''}</div></div>`}).join('')}</div></div>`;
+  }).join('');
+}
 
-/* ===== 每周简报（本地汇编）===== */
+/* ===== 周报 ===== */
 let digestLoaded=false;
 const dedupe=a=>{const s=new Set();return a.filter(x=>!s.has(x.title)&&s.add(x.title))};
 const tplComment=items=>{const t=items.slice(0,3).map(x=>'「'+x.title+'」').join(' ');return`本期高热：${t}。想想它们戳中了什么集体情绪？能迁移到你的品类吗？`};
@@ -485,17 +622,19 @@ async function loadDigest(force){
   if(!force){const c=sessionStorage.getItem('digestCache');if(c){renderDigest(JSON.parse(c));return}}
   box.innerHTML=skl(8);
   try{
-    const [w,z,b,d,v,f]=await Promise.allSettled([fetchHot('weibo'),fetchHot('zhihu'),fetchHot('baidu'),fetchHot('douyin'),fetchHot('bilibili'),loadFeedData()]);
+    const rs=await Promise.allSettled([fetchHot('weibo'),fetchHot('zhihu'),fetchHot('baidu'),fetchHot('douyin'),fetchHot('toutiao'),fetchHot('bilibili'),loadFeedData()]);
     const ok=r=>r.status==='fulfilled'?r.value:null;
-    const weibo=ok(w),zhihu=ok(z),baidu=ok(b),douyin=ok(d),bili=ok(v),feed=ok(f);
-    const hotAll=dedupe([...(weibo?.list||[]).slice(0,3),...(zhihu?.list||[]).slice(0,3),...(baidu?.list||[]).slice(0,2),...(douyin?.list||[]).slice(0,2)]).slice(0,10);
+    const[weibo,zhihu,baidu,douyin,toutiao,bili,feed]=rs.map(ok);
+    const hotAll=dedupe([...(weibo?.list||[]).slice(0,3),...(zhihu?.list||[]).slice(0,3),...(douyin?.list||[]).slice(0,2),...(baidu?.list||[]).slice(0,2),...(toutiao?.list||[]).slice(0,2)]).slice(0,10);
     const fi=feed?.items||[];
     const pick=cats=>fi.filter(x=>cats.includes(x.cat)).slice(0,8);
     const sections=[];
     if(hotAll.length)sections.push({icon:'🔥',title:'本周全网在聊什么',items:hotAll});
     if(bili?.list?.length)sections.push({icon:'📺',title:'本周热门视频',items:bili.list.slice(0,8)});
-    const ind=pick(['科技产品','商业','互联网','消费生活']);if(ind.length)sections.push({icon:'🚀',title:'行业新动态 · 科技商业消费',items:ind});
-    const cre=pick(['设计','游戏文化']);if(cre.length)sections.push({icon:'🎨',title:'设计与文化补给',items:cre});
+    const t1=pick(['科技产品','海外科技','商业','互联网']);if(t1.length)sections.push({icon:'🚀',title:'科技 · 商业 · 互联网',items:t1});
+    const t2=pick(['设计','艺术']);if(t2.length)sections.push({icon:'🎨',title:'设计 · 艺术',items:t2});
+    const t3=pick(['消费生活']);if(t3.length)sections.push({icon:'🛍️',title:'消费 · 生活方式',items:t3});
+    const t4=pick(['游戏文化','奇趣文化']);if(t4.length)sections.push({icon:'🎲',title:'游戏 · 奇趣文化',items:t4});
     if(!sections.length)throw 0;
     sections.forEach(s=>s.comment=tplComment(s.items));
     const data={week:weekNum(new Date()),generated:new Date().toISOString(),sections};
@@ -504,56 +643,80 @@ async function loadDigest(force){
   }catch(e){box.innerHTML=errCard('loadDigest(true)')}
 }
 
-/* ===== 静态渲染 ===== */
-function renderDailyPack(){
-  const doy=Math.floor((Date.now()-new Date(new Date().getFullYear(),0,0))/864e5);
-  const items=[
-    ...seededShuffle(SOURCES,doy).slice(0,4).map(s=>({chip:s.cat,name:s.name,desc:s.desc,url:s.url,tag:s.cat})),
-    ...seededShuffle(CREATORS,doy).slice(0,3).map(c=>({chip:c.platform,name:c.name,desc:c.desc,url:creatorLink(c),tag:c.platform})),
-    ...seededShuffle(RADARS,doy).slice(0,1).map(r=>({chip:'热梗雷达',name:r.name,desc:r.desc,url:creatorLink(r),tag:'热梗雷达'})),
-  ];
-  document.getElementById('dailyGrid').innerHTML=seededShuffle(items,doy+7).map(it=>
-    `<div class="card"><h3><span class="chip" style="${chipColor(it.chip)}">${esc(it.chip)}</span>${it.url?`<a href="${esc(it.url)}" target="_blank" rel="noopener" style="text-decoration:none">${esc(it.name)}</a>`:esc(it.name)}</h3><div class="desc">${esc(it.desc)}</div><div class="actions">${it.url?`<a class="link-arrow" href="${esc(it.url)}" target="_blank" rel="noopener">去看看 →</a>`:'<span class="wx-tag">🔍 微信搜一搜</span>'}<button class="btn small" onclick="saveDyn(${regDyn(it.name,it.url,it.tag)})">+ 收藏</button></div></div>`).join('');
-  document.getElementById('dateLine').textContent=new Date().toLocaleDateString('zh-CN',{year:'numeric',month:'long',day:'numeric',weekday:'long'});
-}
-function renderGroups(elId,arr,keyFn,order,withPreview){
-  document.getElementById(elId).innerHTML=order.map(g=>{
-    const list=arr.map((x,i)=>({x,i})).filter(o=>keyFn(o.x)===g);
+/* ===== 源库 + 雷达（自动预览）===== */
+const pvObserver=new IntersectionObserver(es=>{
+  es.forEach(en=>{if(en.isIntersecting){pvObserver.unobserve(en.target);togglePreview(en.target.id)}});
+},{rootMargin:'120px'});
+function observePreviews(){document.querySelectorAll('.preview-box[data-url]').forEach(el=>pvObserver.observe(el))}
+function renderSources(){
+  const order=['创意营销','设计','奇怪有趣','科技产品','影像短片','品牌消费'];
+  document.getElementById('sourceGroups').innerHTML=order.map(g=>{
+    const list=SOURCES.map((x,i)=>({x,i})).filter(o=>o.x.cat===g);
     if(!list.length)return'';
-    return `<div class="group"><div class="group-title"><h2>${esc(g)}</h2><div class="line"></div></div><div class="grid">${list.map(o=>{
-      const x=o.x,u=creatorLink(x),pid='pv'+elId+o.i;
-      return `<div class="card"><h3><span class="chip" style="${chipColor(g)}">${esc(g)}</span>${u?`<a href="${esc(u)}" target="_blank" rel="noopener" style="text-decoration:none">${esc(x.name)}</a>`:esc(x.name)}</h3>
+    return `<div class="group"><div class="group-title"><h2>${g}</h2><div class="line"></div></div><div class="grid">${list.map(o=>{
+      const x=o.x,pid='pvs'+o.i;
+      return `<div class="card"><h3><span class="chip" style="${chipColor(g)}">${esc(g)}</span>${x.url?`<a href="${esc(x.url)}" target="_blank" rel="noopener" style="text-decoration:none">${esc(x.name)}</a>`:esc(x.name)}</h3>
       <div class="desc">${esc(x.desc)}</div>
-      <div class="actions">${u?`<a class="link-arrow" href="${esc(u)}" target="_blank" rel="noopener">去看看 →</a>`:'<span class="wx-tag">🔍 微信搜一搜</span>'}
-      ${withPreview&&x.url?`<button class="btn small" onclick="togglePreview('${pid}','${esc(x.url)}')">👁 预览</button>`:''}
-      <button class="btn small" onclick="saveDyn(${regDyn(x.name,u,g)})">+ 收藏</button></div>
-      <div class="preview-box" id="${pid}"></div></div>`}).join('')}</div></div>`;
+      <div class="actions">${x.url?`<a class="link-arrow" href="${esc(x.url)}" target="_blank" rel="noopener">去看看 →</a>`:'<span class="wx-tag">🔍 微信搜一搜</span>'}
+      <button class="btn small" onclick="saveDyn(${regDyn(x.name,x.url,g)})">+ 收藏</button></div>
+      ${x.url?`<div class="preview-box" id="${pid}" data-url="${esc(x.url)}" data-feed="${esc(x.feed||'')}"></div>`:''}</div>`}).join('')}</div></div>`;
   }).join('');
+  observePreviews();
 }
-async function togglePreview(pid,url){
+function renderRadar(){
+  document.getElementById('radarGrid').innerHTML=RADARS.map((r,i)=>{
+    const u=creatorLink(r),pid='pvr'+i;
+    return `<div class="card"><h3><span class="chip" style="${chipColor('雷达')}">雷达</span>${u?`<a href="${esc(u)}" target="_blank" rel="noopener" style="text-decoration:none">${esc(r.name)}</a>`:esc(r.name)}</h3>
+    <div class="desc">${esc(r.desc)}</div>
+    <div class="actions">${u?`<a class="link-arrow" href="${esc(u)}" target="_blank" rel="noopener">去看看 →</a>`:'<span class="wx-tag">🔍 微信搜一搜</span>'}</div>
+    ${r.url?`<div class="preview-box" id="${pid}" data-url="${esc(r.url)}" data-feed=""></div>`:''}</div>`;
+  }).join('');
+  observePreviews();
+}
+async function togglePreview(pid){
   const box=document.getElementById(pid);
   if(box.dataset.done){box.style.display=box.style.display==='none'?'block':'none';return}
-  box.style.display='block';box.innerHTML='<div class="pv-desc">🔍 正在抓取网站预览…</div>';
+  box.style.display='block';
+  const url=box.dataset.url,feedName=box.dataset.feed;
+  /* 有订阅源的站：直接显示最新文章 */
+  if(feedName){
+    box.innerHTML='<div class="pv-desc">🔍 抓取最新文章…</div>';
+    try{
+      const j=await loadFeedData();
+      const items=j.items.filter(x=>x.source===feedName).slice(0,3);
+      if(items.length){box.innerHTML='<div class="pv-title">📰 最新推送：</div><div class="pv-list">'+items.map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener">· ${esc(x.title)}</a>`).join('')+'</div>';box.dataset.done=1;return}
+    }catch(e){}
+  }
+  box.innerHTML='<div class="pv-desc">🔍 正在抓取网站预览…</div>';
   try{
     const html=await fetchAny(url,false,15000);
     const doc=new DOMParser().parseFromString(html,'text/html');
     const title=doc.querySelector('title')?.textContent.trim()||'';
     const desc=doc.querySelector('meta[name=description]')?.content||doc.querySelector('meta[property="og:description"]')?.content||'';
     const image=doc.querySelector('meta[property="og:image"]')?.content||'';
-    box.innerHTML=(image&&/^https?:/.test(image)?`<img class="pv-img" src="${esc(image)}" onerror="this.remove()">`:'')+(title?`<div class="pv-title">${esc(title)}</div>`:'')+`<div class="pv-desc">${esc(desc.slice(0,200)||'这个网站没有提供简介，点标题直接去看看 →')}</div>`;
+    box.innerHTML=(image&&/^https?:/.test(image)?`<img class="pv-img" referrerpolicy="no-referrer" src="${esc(image)}" onerror="this.remove()">`:'')+(title?`<div class="pv-title">${esc(title)}</div>`:'')+`<div class="pv-desc">${esc(desc.slice(0,200)||'这个网站没有提供简介，点标题直接去看看 →')}</div>`;
   }catch(e){box.innerHTML='<div class="pv-desc">😵 预览失败（对方网站限制了抓取），点标题直接去看看 →</div>'}
   box.dataset.done=1;
 }
-function renderRadarMemes(){
-  document.getElementById('radarGrid').innerHTML=RADARS.map(r=>{
-    const u=creatorLink(r);
-    return `<div class="card"><h3><span class="chip" style="${chipColor('热梗雷达')}">雷达</span>${u?`<a href="${esc(u)}" target="_blank" rel="noopener" style="text-decoration:none">${esc(r.name)}</a>`:esc(r.name)}</h3><div class="desc">${esc(r.desc)}</div><div class="actions">${u?`<a class="link-arrow" href="${esc(u)}" target="_blank" rel="noopener">去看看 →</a>`:'<span class="wx-tag">🔍 微信搜一搜</span>'}</div></div>`}).join('');
-  document.getElementById('memeGrid').innerHTML=MEMES.map(m=>
-    `<div class="card" style="border-left:8px solid var(--orange)"><h3>🔥 ${esc(m.meme)}</h3>
-     <div style="font-size:13px"><b style="color:var(--orange)">出处</b> ${esc(m.origin)}</div>
-     <div style="font-size:13px"><b style="color:var(--orange)">传播</b> ${esc(m.path)}</div>
-     <div style="font-size:13px"><b style="color:var(--orange)">场景</b> ${esc(m.usage)}</div>
-     <div class="actions"><button class="btn small" onclick="saveDyn(${regDyn('热梗：'+m.meme,'','热梗解码')})">+ 存为灵感卡</button></div></div>`).join('');
+
+/* ===== 收录箱 ===== */
+async function ingest(){
+  const inp=document.getElementById('inboxUrl');
+  const url=inp.value.trim();
+  if(!/^https?:\/\//.test(url))return toast('请输入完整链接（http 开头）');
+  toast('🔍 抓取中…');
+  let title='',desc='',image='';
+  try{
+    const html=await fetchAny(url,false,15000);
+    const doc=new DOMParser().parseFromString(html,'text/html');
+    title=doc.querySelector('title')?.textContent.trim()||'';
+    desc=(doc.querySelector('meta[name=description]')?.content||doc.querySelector('meta[property="og:description"]')?.content||'').slice(0,200);
+    image=doc.querySelector('meta[property="og:image"]')?.content||'';
+  }catch(e){}
+  const cards=getCards();
+  cards.unshift({id:Date.now()+Math.random(),content:title||url,source:host(url),tag:'📥收录',usage:'',url,desc,image});
+  setCards(cards);inp.value='';renderBox();
+  toast(title?'已收录 ✚ 记得写启发点':'对方限制抓取，已按链接收录 ✚');
 }
 
 /* ===== 卡片盒 ===== */
@@ -565,16 +728,19 @@ function renderBox(){
   document.getElementById('filterRow').innerHTML=tags.map(t=>`<button class="f-chip ${t===boxFilter?'active':''}" onclick="setFilter('${esc(t)}')">${esc(t)}</button>`).join('');
   const list=cards.filter(c=>boxFilter==='全部'||c.tag===boxFilter);
   document.getElementById('boxGrid').innerHTML=list.length?list.map(c=>
-    `<div class="card"><h3>${esc(c.content)}</h3>
+    `<div class="card">
+     ${c.image?`<img class="pv-img" referrerpolicy="no-referrer" src="${esc(c.image)}" onerror="this.remove()">`:''}
+     <h3>${c.url?`<a href="${esc(c.url)}" target="_blank" rel="noopener" style="text-decoration:none">${esc(c.content)}</a>`:esc(c.content)}</h3>
+     ${c.desc?`<div class="feed-desc">${esc(c.desc)}</div>`:''}
      <div><span class="chip" style="${chipColor(c.tag)}">${esc(c.tag)}</span> <span class="src-line">${esc(c.source||'—')}</span></div>
-     <input class="usage-input" value="${esc(c.usage||'')}" placeholder="✍️ 这能用在哪？（写一句，卡才活）" onchange="updateUsage(${c.id},this.value)">
+     <input class="usage-input" value="${esc(c.usage||'')}" placeholder="✍️ 启发点：这能用在哪？（写一句，卡才活）" onchange="updateUsage(${c.id},this.value)">
      <div class="actions"><button class="btn ghost small" onclick="delCard(${c.id})">🗑 删除</button></div></div>`).join('')
-    :`<div class="empty">卡片盒是空的。去各板块点「+ 收藏」，或右上角 ✏️ 记一张卡。</div>`;
+    :`<div class="empty">卡片盒是空的。去各板块点「+ 收藏」，或把站外链接粘贴到上方收录箱。</div>`;
   updateCounts();
 }
 function updateCounts(){
   document.getElementById('stSrc').textContent=SOURCES.length;
-  document.getElementById('stCre').textContent=CREATORS.length;
+  document.getElementById('stCre').textContent=CREATORS.length+getCustom().length;
   document.getElementById('stBox').textContent=getCards().length;
   document.getElementById('boxCnt').textContent='('+getCards().length+')';
 }
@@ -584,7 +750,7 @@ function setFilter(t){boxFilter=t;renderBox()}
 function exportMD(){
   const cards=getCards();
   if(!cards.length)return toast('卡片盒是空的');
-  const md='# 我的灵感卡片盒\n\n'+cards.map(c=>`- 【${c.tag}】${c.content}\n  - 来源：${c.source||'—'}\n  - 可用场景：${c.usage||'（还没写，回去补！）'}`).join('\n');
+  const md='# 我的灵感卡片盒\n\n'+cards.map(c=>`- 【${c.tag}】${c.content}\n  - 来源：${c.url||c.source||'—'}\n  - 启发点：${c.usage||'（还没写，回去补！）'}`).join('\n');
   const done=()=>toast('已复制 Markdown，去粘贴吧');
   const fb=()=>{const ta=document.createElement('textarea');ta.value=md;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done()}catch(e){toast('复制失败')}ta.remove()};
   navigator.clipboard?.writeText?navigator.clipboard.writeText(md).then(done).catch(fb):fb();
@@ -599,7 +765,7 @@ function openQuickAdd(){
     <label>内容（你发现了什么）<span class="required">*</span></label><textarea id="fContent" placeholder="例如：某品牌把包装做成了可以种的花盆…"></textarea>
     <label>来源</label><input id="fSource" placeholder="网站 / 账号 / 书 / 聊天中…">
     <label>标签</label><input id="fTag" list="tagList" placeholder="如：内容创意"><datalist id="tagList">${tags.map(t=>`<option value="${esc(t)}">`).join('')}</datalist></label>
-    <label>这能用在哪？（最重要的一句）</label><input id="fUsage" placeholder="强制联想：能用在哪个项目 / 哪类 brief？">
+    <label>启发点（这能用在哪？）</label><input id="fUsage" placeholder="强制联想：能用在哪个项目 / 哪类 brief？">
     <div class="modal-btns"><button class="btn" onclick="closeModal()">取消</button><button class="btn primary" onclick="submitCard()">存入卡片盒</button></div></div>`);
   setTimeout(()=>document.getElementById('fContent').focus(),50);
 }
@@ -627,7 +793,7 @@ document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
   t.classList.add('active');
   document.getElementById('page-'+t.dataset.tab).classList.add('active');
   window.scrollTo({top:0,behavior:'smooth'});
-  if(t.dataset.tab==='hot'&&!hotLoaded)loadHot(curHot);
+  if(t.dataset.tab==='hot'&&!hotLoaded){loadHot(curHot);loadMemes()}
   if(t.dataset.tab==='creators'&&!feedLoaded)loadFeed();
   if(t.dataset.tab==='digest'&&!digestLoaded)loadDigest();
 }));
@@ -635,9 +801,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
 let tipIdx=0;const rotateTip=()=>{document.getElementById('tipText').textContent=TIPS[tipIdx++%TIPS.length]};
 rotateTip();setInterval(rotateTip,5000);
 renderDailyPack();loadHomeHot();loadHomeFeed();
-renderGroups('sourceGroups',SOURCES,x=>x.cat,['创意营销','设计','奇怪有趣','科技产品','影像短片','品牌消费'],true);
-renderGroups('creatorGroups',CREATORS,x=>x.platform,['公众号','B站','播客'],false);
-renderRadarMemes();renderBox();
+renderSources();renderCreators();renderRadar();renderBox();
 </script>
 </body>
 </html>
