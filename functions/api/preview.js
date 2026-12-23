@@ -1,3 +1,4 @@
+function SIG(ms){try{const c=new AbortController();setTimeout(()=>{try{c.abort()}catch(e){}},ms);return c.signal}catch(e){return undefined}}
 const JH={'content-type':'application/json; charset=utf-8','Access-Control-Allow-Origin':'*'};
 const UA={'User-Agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'};
 const ok=(d,x)=>new Response(JSON.stringify({ok:true,...d}),{headers:{...JH,...(x||{})}});
@@ -22,7 +23,7 @@ export async function onRequest(context){
   const url=new URL(context.request.url).searchParams.get('url')||'';
   if(!/^https?:\/\//.test(url))return fail('bad url');
   try{
-    const r=await fetch(url,{headers:UA,signal:AbortSignal.timeout(10000),redirect:'follow'});
+    const r=await fetch(url,{headers:UA,signal:SIG(10000),redirect:'follow'});
     const h=(await r.text()).slice(0,500000);
     const title=strip(pick(h,/<title[^>]*>([\s\S]*?)<\/title>/i));
     const desc=pick(h,/<meta[^>]*name=["']description["'][^>]*content=["']([^"']*)["']/i)||pick(h,/<meta[^>]*content=["']([^"']*)["'][^>]*name=["']description["']/i)||pick(h,/<meta[^>]*property=["']og:description["'][^>]*content=["']([^"']*)["']/i)||pick(h,/<meta[^>]*content=["']([^"']*)["'][^>]*property=["']og:description["']/i);
